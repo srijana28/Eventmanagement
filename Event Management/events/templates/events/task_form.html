@@ -1,0 +1,108 @@
+{% extends 'events/base.html' %}
+
+{% block title %}{% if form_type == 'create' %}Create Task{% else %}Edit Task{% endif %} - Event Management{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h1>
+                {% if form_type == 'create' %}
+                    <i class="fas fa-plus"></i>
+                {% else %}
+                    <i class="fas fa-edit"></i>
+                {% endif %}
+                {% if form_type == 'create' %}Create New Task{% else %}Edit Task{% endif %}
+            </h1>
+            <p class="form-subtitle">Event: <a href="{% url 'event_detail' event.id %}">{{ event.title }}</a></p>
+        </div>
+        
+        <form method="post" class="event-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="title">
+                    <i class="fas fa-heading"></i> Task Title <span class="required">*</span>
+                </label>
+                <input type="text" 
+                       id="title" 
+                       name="title" 
+                       value="{% if task %}{{ task.title }}{% endif %}" 
+                       required 
+                       placeholder="Enter task title">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">
+                    <i class="fas fa-align-left"></i> Description
+                </label>
+                <textarea id="description" 
+                          name="description" 
+                          rows="4" 
+                          placeholder="Enter task description">{% if task %}{{ task.description }}{% endif %}</textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="priority">
+                        <i class="fas fa-flag"></i> Priority <span class="required">*</span>
+                    </label>
+                    <select id="priority" name="priority" required>
+                        <option value="low" {% if task and task.priority == 'low' %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if task and task.priority == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="high" {% if task and task.priority == 'high' %}selected{% endif %}>High</option>
+                        <option value="urgent" {% if task and task.priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                    </select>
+                </div>
+                
+                {% if form_type == 'edit' %}
+                <div class="form-group">
+                    <label for="status">
+                        <i class="fas fa-check-circle"></i> Status <span class="required">*</span>
+                    </label>
+                    <select id="status" name="status" required>
+                        <option value="pending" {% if task and task.status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="in_progress" {% if task and task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                        <option value="completed" {% if task and task.status == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="cancelled" {% if task and task.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="deadline">
+                        <i class="fas fa-calendar-times"></i> Deadline <span class="required">*</span>
+                    </label>
+                    <input type="datetime-local" 
+                           id="deadline" 
+                           name="deadline" 
+                           value="{% if task %}{{ task.deadline|date:'Y-m-d\TH:i' }}{% endif %}" 
+                           required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reminder_date">
+                        <i class="fas fa-bell"></i> Reminder (Optional)
+                    </label>
+                    <input type="datetime-local" 
+                           id="reminder_date" 
+                           name="reminder_date" 
+                           value="{% if task and task.reminder_date %}{{ task.reminder_date|date:'Y-m-d\TH:i' }}{% endif %}">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'event_detail' event.id %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> {% if form_type == 'create' %}Create Task{% else %}Update Task{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,296 @@
+{% extends 'events/base.html' %}
+
+{% block title %}{{ event.title }} - Event Management{% endblock %}
+
+{% block content %}
+<div class="header-gradient">
+    <div class="container header-content">
+        <div class="logo">
+            <i class="fas fa-calendar-check"></i>
+            <h1>{{ event.title }}</h1>
+        </div>
+        <div class="event-date">
+            <p>Event Date: <strong>{{ event.start_date|date:"M d, Y H:i" }}</strong></p>
+        </div>
+    </div>
+    <div class="container" style="margin-top: 0.75rem;">
+        <div class="header-actions">
+            <a href="{% url 'event_edit' event.id %}" class="btn btn-secondary">
+                <i class="fas fa-edit"></i> Edit Event
+            </a>
+            <a href="{% url 'task_create' event.id %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Task
+            </a>
+        </div>
+    </div>
+    <div class="container" style="margin-top: 0.75rem;">
+        <p class="subtitle">{{ event.description }}</p>
+    </div>
+</div>
+
+<section class="event-info">
+    <h2>Event Details</h2>
+    <div class="event-details" style="margin-top: 0.75rem;">
+        <div class="detail-item">
+            <label>Start</label>
+            <div class="detail-value">{{ event.start_date|date:"M d, Y H:i" }}</div>
+        </div>
+        <div class="detail-item">
+            <label>End</label>
+            <div class="detail-value">{{ event.end_date|date:"M d, Y H:i" }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Reminder</label>
+            <div class="detail-value">{{ event.get_reminder_minutes_before_display }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Status</label>
+            <div class="detail-value">{% if event.is_upcoming %}Upcoming{% elif event.is_past %}Ended{% else %}Ongoing{% endif %}</div>
+        </div>
+    </div>
+</section>
+
+{% if overdue_tasks %}
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Overdue Tasks:</strong> You have {{ overdue_tasks|length }} overdue task(s)!
+</div>
+{% endif %}
+
+<div class="dashboard-two-col">
+    <div class="card">
+        <div class="card-header">
+            <h3>Progress Overview</h3>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar-large">
+                <div class="progress-fill" style="width: {{ progress }}%"></div>
+            </div>
+            <p class="progress-label">{{ progress }}% Complete</p>
+        </div>
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value">{{ progress_details.completed }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ progress_details.pending }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ progress_details.overdue }}</div>
+                <div class="stat-label">Overdue</div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Upcoming Deadlines</h3>
+        </div>
+        <div class="upcoming-list">
+            {% if due_soon_tasks %}
+                {% for task in due_soon_tasks %}
+                <div class="upcoming-item">
+                    <i class="far fa-calendar"></i>
+                    <div>
+                        <div class="task-title">{{ task.title }}</div>
+                        <div class="task-meta">
+                            <span>Due: {{ task.deadline|timesince }} from now</span>
+                            <span class="task-priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="far fa-check-circle"></i>
+                    <p>No upcoming deadlines</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="tasks-section card">
+    <div class="section-header">
+        <h2><i class="fas fa-list-check"></i> Tasks</h2>
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="urgent">Urgent</button>
+            <button class="filter-btn" data-filter="high">High</button>
+            <button class="filter-btn" data-filter="medium">Medium</button>
+            <button class="filter-btn" data-filter="low">Low</button>
+        </div>
+    </div>
+
+    <div class="tasks-grid">
+        {% if tasks %}
+            {% for task in tasks %}
+            <div class="task-card priority-{{ task.priority }}" data-priority="{{ task.priority }}">
+                <div class="task-card-header">
+                    <div class="task-checkbox">
+                        <input type="checkbox" 
+                               class="task-status-checkbox" 
+                               data-task-id="{{ task.id }}"
+                               {% if task.status == 'completed' %}checked{% endif %}>
+                        <label></label>
+                    </div>
+                    <h3 class="task-title {% if task.status == 'completed' %}completed{% endif %}">
+                        {{ task.title }}
+                    </h3>
+                    <div class="task-actions">
+                        <a href="{% url 'task_edit' task.id %}" class="icon-btn" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'task_delete' task.id %}" class="icon-btn delete" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                {% if task.description %}
+                <p class="task-description">{{ task.description }}</p>
+                {% endif %}
+                
+                <div class="task-meta">
+                    <div class="task-badge priority-{{ task.priority }}">
+                        <i class="fas fa-flag"></i> {{ task.get_priority_display }}
+                    </div>
+                    <div class="task-badge status-{{ task.status }}">
+                        {{ task.get_status_display }}
+                    </div>
+                </div>
+                
+                <div class="task-dates">
+                    <div class="date-item {% if task.is_overdue %}overdue{% elif task.is_due_soon %}due-soon{% endif %}">
+                        <i class="fas fa-calendar"></i>
+                        <span>Deadline: {{ task.deadline|date:"M d, Y H:i" }}</span>
+                        {% if task.is_overdue %}
+                            <span class="badge-alert">Overdue!</span>
+                        {% elif task.is_due_soon %}
+                            <span class="badge-warning">Due Soon!</span>
+                        {% endif %}
+                    </div>
+                    {% if task.reminder_date %}
+                    <div class="date-item">
+                        <i class="fas fa-bell"></i>
+                        <span>Reminder: {{ task.reminder_date|date:"M d, Y H:i" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No tasks yet</h3>
+                <p>Create your first task to get started!</p>
+                <a href="{% url 'task_create' event.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Task
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    <div class="reminder-section">
+        <div class="card-header">
+            <h3>Reminders</h3>
+        </div>
+        <div class="reminder-list">
+            {% if overdue_tasks %}
+            {% for t in overdue_tasks %}
+            <div class="reminder-item">
+                <div class="reminder-content">
+                    <i class="far fa-bell"></i>
+                    <div>
+                        <div class="task-title">{{ t.title }} is overdue!</div>
+                        <div class="task-meta">Was due on {{ t.deadline|date:"M d, Y H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% if not overdue_tasks and not due_soon_tasks %}
+            <div class="empty-state">
+                <i class="far fa-bell-slash"></i>
+                <p>No active reminders</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.task-status-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const taskId = this.dataset.taskId;
+            const csrftoken = document.querySelector('[name=csrf-token]').content;
+            fetch(`/tasks/${taskId}/toggle-status/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.completed) {
+                    this.closest('.task-card').querySelector('.task-title').classList.add('completed');
+                } else {
+                    this.closest('.task-card').querySelector('.task-title').classList.remove('completed');
+                }
+                location.reload();
+            });
+        });
+    });
+
+    // Filter buttons
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const taskCards = document.querySelectorAll('.task-card');
+    
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const filter = this.dataset.filter;
+            
+            filterButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            taskCards.forEach(card => {
+                if (filter === 'all' || card.dataset.priority === filter) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Event start reminder alert (15 minutes before start time by default)
+    try {
+        const eventStartMs = new Date("{{ event.start_date|date:'c' }}").getTime();
+        const reminderMinutes = {{ event.reminder_minutes_before|default:15 }};
+        const reminderAtMs = eventStartMs - (reminderMinutes * 60 * 1000);
+        const nowMs = Date.now();
+
+        function showEventReminder() {
+            alert(`Reminder: "{{ event.title|escapejs }}" starts at {{ event.start_date|date:"M d, Y H:i" }}.`);
+        }
+
+        if (nowMs >= reminderAtMs && nowMs < eventStartMs) {
+            // We're already within the reminder window
+            showEventReminder();
+        } else if (reminderAtMs > nowMs) {
+            const delay = Math.max(0, reminderAtMs - nowMs);
+            // Schedule alert when reminder time is reached
+            setTimeout(showEventReminder, delay);
+        }
+    } catch (e) {
+        // Fail silently if date parsing fails
+    }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,173 @@
+{% extends 'events/base.html' %}
+
+{% block title %}All Events - Event Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-calendar-alt"></i> All Events</h1>
+    <a href="{% url 'event_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> New Event
+    </a>
+</div>
+
+{% if priority_due_soon_events %}
+<div class="events-section">
+    <h2 class="section-title"><i class="fas fa-exclamation-circle"></i> High Priority Due Soon</h2>
+    <div class="events-grid">
+        {% for event in priority_due_soon_events %}
+        <div class="event-card urgent">
+            <div class="event-card-header">
+                <h3><a href="{% url 'event_detail' event.id %}">{{ event.title }}</a></h3>
+                <div class="event-actions">
+                    <a href="{% url 'event_edit' event.id %}" class="icon-btn" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'event_delete' event.id %}" class="icon-btn delete" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+            <p class="event-description">{{ event.description|truncatewords:20 }}</p>
+            <div class="event-dates">
+                <span><i class="fas fa-calendar"></i> Start: {{ event.start_date|date:"M d, Y H:i" }}</span>
+                <span><i class="fas fa-calendar-check"></i> End: {{ event.end_date|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ event.get_progress_percentage }}%"></div>
+                </div>
+                <span class="progress-text">{{ event.get_progress_percentage }}% Complete</span>
+            </div>
+            <div class="event-stats">
+                <span><i class="fas fa-tasks"></i> {{ event.task_set.count }} Tasks</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <p class="hint">Events shown here have at least one high/urgent task due within 24 hours.</p>
+</div>
+{% endif %}
+
+{% if upcoming_events %}
+<div class="events-section">
+    <h2 class="section-title"><i class="fas fa-arrow-up"></i> Upcoming Events</h2>
+    <div class="events-grid">
+        {% for event in upcoming_events %}
+        <div class="event-card">
+            <div class="event-card-header">
+                <h3><a href="{% url 'event_detail' event.id %}">{{ event.title }}</a></h3>
+                <div class="event-actions">
+                    <a href="{% url 'event_edit' event.id %}" class="icon-btn" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'event_delete' event.id %}" class="icon-btn delete" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+            <p class="event-description">{{ event.description|truncatewords:20 }}</p>
+            <div class="event-dates">
+                <span><i class="fas fa-calendar"></i> Start: {{ event.start_date|date:"M d, Y H:i" }}</span>
+                <span><i class="fas fa-calendar-check"></i> End: {{ event.end_date|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ event.get_progress_percentage }}%"></div>
+                </div>
+                <span class="progress-text">{{ event.get_progress_percentage }}% Complete</span>
+            </div>
+            <div class="event-stats">
+                <span><i class="fas fa-tasks"></i> {{ event.task_set.count }} Tasks</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if ongoing_events %}
+<div class="events-section">
+    <h2 class="section-title"><i class="fas fa-circle"></i> Ongoing Events</h2>
+    <div class="events-grid">
+        {% for event in ongoing_events %}
+        <div class="event-card ongoing">
+            <div class="event-card-header">
+                <h3><a href="{% url 'event_detail' event.id %}">{{ event.title }}</a></h3>
+                <div class="event-actions">
+                    <a href="{% url 'event_edit' event.id %}" class="icon-btn" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'event_delete' event.id %}" class="icon-btn delete" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+            <p class="event-description">{{ event.description|truncatewords:20 }}</p>
+            <div class="event-dates">
+                <span><i class="fas fa-calendar"></i> Start: {{ event.start_date|date:"M d, Y H:i" }}</span>
+                <span><i class="fas fa-calendar-check"></i> End: {{ event.end_date|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ event.get_progress_percentage }}%"></div>
+                </div>
+                <span class="progress-text">{{ event.get_progress_percentage }}% Complete</span>
+            </div>
+            <div class="event-stats">
+                <span><i class="fas fa-tasks"></i> {{ event.task_set.count }} Tasks</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if past_events %}
+<div class="events-section">
+    <h2 class="section-title"><i class="fas fa-history"></i> Past Events</h2>
+    <div class="events-grid">
+        {% for event in past_events %}
+        <div class="event-card past">
+            <div class="event-card-header">
+                <h3><a href="{% url 'event_detail' event.id %}">{{ event.title }}</a></h3>
+                <div class="event-actions">
+                    <a href="{% url 'event_edit' event.id %}" class="icon-btn" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'event_delete' event.id %}" class="icon-btn delete" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+            <p class="event-description">{{ event.description|truncatewords:20 }}</p>
+            <div class="event-dates">
+                <span><i class="fas fa-calendar"></i> Start: {{ event.start_date|date:"M d, Y H:i" }}</span>
+                <span><i class="fas fa-calendar-check"></i> End: {{ event.end_date|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ event.get_progress_percentage }}%"></div>
+                </div>
+                <span class="progress-text">{{ event.get_progress_percentage }}% Complete</span>
+            </div>
+            <div class="event-stats">
+                <span><i class="fas fa-tasks"></i> {{ event.task_set.count }} Tasks</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if not upcoming_events and not ongoing_events and not past_events %}
+<div class="empty-state-large">
+    <i class="fas fa-calendar-times"></i>
+    <h2>No events yet</h2>
+    <p>Get started by creating your first event!</p>
+    <a href="{% url 'event_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Create Event
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
